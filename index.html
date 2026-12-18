@@ -226,6 +226,21 @@
       '<path d="M236 140 L290 140 M242 140 L242 154 M284 140 L284 154 M236 132 L290 132" stroke="'+G+'" stroke-width="3"/>';
     return s;
   };
+  ART.garden = function () {
+    var s = '<rect x="-10" y="-10" width="340" height="200" fill="#042C53" opacity="0.12"/>' + flakes(14,320,80) +
+      '<path d="M30 150 L30 70 L90 40 L150 70 L150 150Z" fill="#D3D1C7" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M24 72 L90 36 L156 72" fill="none" stroke="'+SN+'" stroke-width="6"/>' +
+      '<rect x="48" y="84" width="22" height="24" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/><rect x="110" y="84" width="22" height="24" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<rect x="78" y="116" width="24" height="34" fill="'+GD+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<path d="M170 140 L310 140 M170 126 L310 126" stroke="'+BR+'" stroke-width="2"/>';
+    for (var k = 0; k < 8; k++) s += '<path d="M'+(176+k*18)+' 150 L'+(176+k*18)+' 118 l4 -6 l4 6 L'+(184+k*18)+' 150" fill="'+SN+'" stroke="'+BR+'" stroke-width="1.5"/>';
+    s += '<path d="M238 150 Q240 110 236 86" fill="none" stroke="'+BR+'" stroke-width="5"/>' +
+      '<ellipse cx="238" cy="78" rx="30" ry="24" fill="'+G+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M226 72 q6 -6 12 0 M240 84 q6 -6 12 0" fill="none" stroke="'+GD+'" stroke-width="2"/>' +
+      '<path d="M0 150 Q160 140 320 150 L330 190 L-10 190Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<text x="282" y="56" font-family="Kalam, cursive" font-size="26" fill="'+R+'">?</text>';
+    return s;
+  };
   ART.film = function () {
     var s = blob(160,96,130,64,R) + '<circle cx="110" cy="90" r="54" fill="#444441" stroke="'+INK+'" stroke-width="2"/><circle cx="110" cy="90" r="10" fill="#D3D1C7" stroke="'+INK+'" stroke-width="1.5"/>';
     for (var k = 0; k < 6; k++) { var a = k*Math.PI/3; s += '<circle cx="'+Math.round(110+32*Math.cos(a))+'" cy="'+Math.round(90+32*Math.sin(a))+'" r="12" fill="#D3D1C7" stroke="'+INK+'" stroke-width="1.5"/>'; }
