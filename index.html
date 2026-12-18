@@ -203,6 +203,36 @@
     }
   };
 
+  ART.armchair = function () {
+    return blob(160,104,130,62,Y) +
+      '<path d="M150 150 L150 40" stroke="'+INK+'" stroke-width="2"/><path d="M132 40 L168 40 L178 64 L122 64Z" fill="'+Y+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<ellipse cx="150" cy="84" rx="40" ry="18" fill="'+Y+'" opacity="0.25"/><path d="M136 150 L164 150" stroke="'+INK+'" stroke-width="3"/>' +
+      '<path d="M60 160 L60 96 Q60 70 86 70 L104 70 Q128 70 128 96 L128 160" fill="'+R+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M48 160 L48 112 Q48 104 56 104 L64 104 L64 160Z M124 160 L124 104 L132 104 Q140 104 140 112 L140 160Z" fill="#791F1F" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M64 128 L124 128 L124 146 L64 146Z" fill="#791F1F" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M190 130 L250 130 M200 130 L200 160 M240 130 L240 160" stroke="'+BR+'" stroke-width="3"/>' +
+      '<ellipse cx="220" cy="126" rx="14" ry="4" fill="#B4B2A9" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<path d="M214 124 L232 118" stroke="'+SN+'" stroke-width="3"/><circle cx="232" cy="118" r="2" fill="'+R+'"/>' +
+      '<path d="M234 114 q-8 -12 4 -20 q12 -8 2 -22 q-8 -10 6 -18" fill="none" stroke="#878787" stroke-width="1.5"/>' +
+      '<path d="M20 160 L300 160" stroke="'+INK+'" stroke-width="2"/>';
+  };
+  ART.tree = function () {
+    var s = '<rect x="-10" y="-10" width="340" height="200" fill="#E6F1FB" opacity="0.5"/>' + flakes(16,320,100,'#B5D4F4') +
+      '<path d="M-10 150 Q160 136 330 150 L330 190 L-10 190Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<path d="M148 150 Q152 100 146 60 L172 60 Q166 100 172 150Z" fill="'+BR+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M150 146 Q120 150 92 168 M154 150 Q140 164 124 178 M166 148 Q196 152 228 170 M168 150 Q184 166 198 178" fill="none" stroke="'+BR+'" stroke-width="5"/>' +
+      '<path d="M152 70 Q120 50 90 40 M156 64 Q140 36 128 18 M166 66 Q200 46 236 40 M164 62 Q180 34 196 20" fill="none" stroke="'+BR+'" stroke-width="5"/>' +
+      '<path d="M90 38 Q100 32 112 40 M126 18 Q132 12 140 22 M232 38 Q240 32 248 40 M192 20 Q200 12 206 22" fill="none" stroke="'+SN+'" stroke-width="5"/>' +
+      '<path d="M236 140 L290 140 M242 140 L242 154 M284 140 L284 154 M236 132 L290 132" stroke="'+G+'" stroke-width="3"/>';
+    return s;
+  };
+  ART.film = function () {
+    var s = blob(160,96,130,64,R) + '<circle cx="110" cy="90" r="54" fill="#444441" stroke="'+INK+'" stroke-width="2"/><circle cx="110" cy="90" r="10" fill="#D3D1C7" stroke="'+INK+'" stroke-width="1.5"/>';
+    for (var k = 0; k < 6; k++) { var a = k*Math.PI/3; s += '<circle cx="'+Math.round(110+32*Math.cos(a))+'" cy="'+Math.round(90+32*Math.sin(a))+'" r="12" fill="#D3D1C7" stroke="'+INK+'" stroke-width="1.5"/>'; }
+    s += '<path d="M150 124 Q200 150 240 120 Q280 90 310 120" fill="none" stroke="'+INK+'" stroke-width="24"/><path d="M150 124 Q200 150 240 120 Q280 90 310 120" fill="none" stroke="'+Y+'" stroke-width="16" stroke-dasharray="14 4"/>';
+    return s + holly(110, 34);
+  };
+
   // Used for any book whose "art" isn't one of the drawings above.
   function defaultArt(i) {
     var cols = [[R,G],[G,Y],[Y,R],['#185FA5',R],[R,Y]], c = cols[i % cols.length];

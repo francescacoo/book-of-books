@@ -10,7 +10,10 @@
     {
       "title": "The Design of Everyday Things",
       "author": "Donald Norman",
-      "tags": ["design", "non-fiction"],
+      "tags": [
+        "design",
+        "non-fiction"
+      ],
       "margin": "you will start noticing doors",
       "art": "door",
       "note": "After this you'll never look at a door handle, a stove or an app the same way again. Bad design is everywhere once you notice it."
@@ -18,7 +21,10 @@
     {
       "title": "Unmasking AI",
       "author": "Joy Buolamwini",
-      "tags": ["AI", "memoir"],
+      "tags": [
+        "AI",
+        "memoir"
+      ],
       "margin": "for your AI questions",
       "art": "mask",
       "note": "Part memoir, part wake-up call. Face recognition failed on her own face, and what she did next is worth reading for anyone curious about AI."
@@ -26,7 +32,10 @@
     {
       "title": "Ghost in the Wires",
       "author": "Kevin Mitnick",
-      "tags": ["true story", "hacking"],
+      "tags": [
+        "true story",
+        "hacking"
+      ],
       "margin": "reads like a heist movie",
       "art": "ghost",
       "note": "The true story of one of the most famous hackers, and it reads like a thriller. Most of his tricks were about fooling people, not computers."
@@ -34,7 +43,10 @@
     {
       "title": "The Martian",
       "author": "Andy Weir",
-      "tags": ["sci-fi", "funny"],
+      "tags": [
+        "sci-fi",
+        "funny"
+      ],
       "margin": "start here",
       "art": "mars",
       "note": "Funny, fast and nerdy in the best way. A man stranded on Mars survives with science and sarcasm. Easy to finish in a weekend."
@@ -42,7 +54,10 @@
     {
       "title": "Minds, Brains and Science",
       "author": "John R. Searle",
-      "tags": ["philosophy", "mind"],
+      "tags": [
+        "philosophy",
+        "mind"
+      ],
       "margin": "from my student days",
       "art": "robot",
       "note": "I first read Searle in my twenties, studying for a philosophy of mind exam, and I fell in love with the topic. Can a machine really think, or does it only look like it does? These short lectures connect the mind with intelligence, and they feel more relevant now than ever."
@@ -50,26 +65,68 @@
     {
       "title": "School Blues",
       "author": "Daniel Pennac",
-      "tags": ["essay", "society"],
+      "tags": [
+        "essay",
+        "society"
+      ],
       "margin": "a favourite author of mine",
       "art": "satchel",
       "note": "Pennac shows an interesting side of society, with warmth and a sense of humor."
     },
     {
+      "title": "Zeno's Conscience",
+      "author": "Italo Svevo",
+      "tags": [
+        "Italian",
+        "novel"
+      ],
+      "margin": "one last cigarette",
+      "art": "armchair",
+      "note": "Don't let 'Italian classic' scare you. A man keeps smoking his very last cigarette and tells his whole life to his psychoanalyst. Funny, sharp, and painfully human. One of my favourite Italian novels."
+    },
+    {
       "title": "Have Mercy on Us All",
       "author": "Fred Vargas",
-      "tags": ["mystery", "historical"],
+      "tags": [
+        "mystery",
+        "historical"
+      ],
       "margin": "Paris, rats, a town crier",
       "art": "paris",
       "note": "A gripping mystery, but also a story about people, and you'll learn a surprising amount about the plague."
     },
     {
+      "title": "Nausea",
+      "author": "Jean-Paul Sartre",
+      "tags": [
+        "philosophy",
+        "novel"
+      ],
+      "margin": "that chestnut tree",
+      "art": "tree",
+      "note": "I loved Sartre. In his first novel, a man in a small French port town slowly realises that nothing has meaning except what we give it. Strange, philosophical and unforgettable."
+    },
+    {
       "title": "Notes from Underground",
       "author": "Fyodor Dostoevsky",
-      "tags": ["classic", "Russian"],
+      "tags": [
+        "classic",
+        "Russian"
+      ],
       "margin": "not for a sad day",
       "art": "candle",
       "note": "Short but very dark. A bitter, funny, uncomfortable voice that feels surprisingly modern. Not one for a sad day."
+    },
+    {
+      "title": "In the Blink of an Eye",
+      "author": "Walter Murch",
+      "tags": [
+        "cinema",
+        "to read"
+      ],
+      "margin": "next on my pile",
+      "art": "film",
+      "note": "On my own to-read pile. I love cinema, and this one is about how film editing works. If we both read it, we could compare notes."
     }
   ]
 }
