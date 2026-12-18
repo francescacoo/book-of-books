@@ -1,0 +1,75 @@
+{
+  "intro": [
+    "Every time we talk, you ask me about books, and I've always loved that.",
+    "So I've put together a small collection for you. They're not about work, just books I've loved and wanted to share. Many of my favourite books have never been translated into English, so choosing wasn't easy, but every one of these is available as an ebook.",
+    "I hope you find some inspiration here, and maybe your next favourite book.",
+    "This book isn't finished. I'll add more as I read, or as I remember them. Or we could make it a shared one, where you add yours too!"
+  ],
+  "closing": "and a very merry Christmas",
+  "books": [
+    {
+      "title": "The Design of Everyday Things",
+      "author": "Donald Norman",
+      "tags": ["design", "non-fiction"],
+      "margin": "you will start noticing doors",
+      "art": "door",
+      "note": "After this you'll never look at a door handle, a stove or an app the same way again. Bad design is everywhere once you notice it."
+    },
+    {
+      "title": "Unmasking AI",
+      "author": "Joy Buolamwini",
+      "tags": ["AI", "memoir"],
+      "margin": "for your AI questions",
+      "art": "mask",
+      "note": "Part memoir, part wake-up call. Face recognition failed on her own face, and what she did next is worth reading for anyone curious about AI."
+    },
+    {
+      "title": "Ghost in the Wires",
+      "author": "Kevin Mitnick",
+      "tags": ["true story", "hacking"],
+      "margin": "reads like a heist movie",
+      "art": "ghost",
+      "note": "The true story of one of the most famous hackers, and it reads like a thriller. Most of his tricks were about fooling people, not computers."
+    },
+    {
+      "title": "The Martian",
+      "author": "Andy Weir",
+      "tags": ["sci-fi", "funny"],
+      "margin": "start here",
+      "art": "mars",
+      "note": "Funny, fast and nerdy in the best way. A man stranded on Mars survives with science and sarcasm. Easy to finish in a weekend."
+    },
+    {
+      "title": "Minds, Brains and Science",
+      "author": "John R. Searle",
+      "tags": ["philosophy", "mind"],
+      "margin": "from my student days",
+      "art": "robot",
+      "note": "I first read Searle in my twenties, studying for a philosophy of mind exam, and I fell in love with the topic. Can a machine really think, or does it only look like it does? These short lectures connect the mind with intelligence, and they feel more relevant now than ever."
+    },
+    {
+      "title": "School Blues",
+      "author": "Daniel Pennac",
+      "tags": ["essay", "society"],
+      "margin": "a favourite author of mine",
+      "art": "satchel",
+      "note": "Pennac shows an interesting side of society, with warmth and a sense of humor."
+    },
+    {
+      "title": "Have Mercy on Us All",
+      "author": "Fred Vargas",
+      "tags": ["mystery", "historical"],
+      "margin": "Paris, rats, a town crier",
+      "art": "paris",
+      "note": "A gripping mystery, but also a story about people, and you'll learn a surprising amount about the plague."
+    },
+    {
+      "title": "Notes from Underground",
+      "author": "Fyodor Dostoevsky",
+      "tags": ["classic", "Russian"],
+      "margin": "not for a sad day",
+      "art": "candle",
+      "note": "Short but very dark. A bitter, funny, uncomfortable voice that feels surprisingly modern. Not one for a sad day."
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A book of books</title>
+<meta name="description" content="A small illustrated book of book recommendations, a Secret Santa gift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FBF5EA;
+    --ink: #3A2A1F;
+    --brown: #6B4A2E;
+    --red: #A32D2D;
+    --spine: #7A1F1F;
+    --green: #3B6D11;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --hand: 'Kalam', cursive;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: #E9DFCC;
+    color: var(--ink);
+    font-family: var(--serif);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 28px;
+  }
+  .book {
+    width: 100%;
+    max-width: 520px;
+    background: var(--paper);
+    border-left: 10px solid var(--spine);
+    border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 1px 0 rgba(58,42,31,0.08), 0 10px 30px rgba(58,42,31,0.12);
+    min-height: 600px;
+    overflow: hidden;
+  }
+  .page { padding: 18px 20px 26px; animation: turn 0.35s ease-out; }
+  @keyframes turn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+  .center { text-align: center; }
+  .kicker { font-style: italic; font-size: 16px; color: var(--brown); margin: 18px 0 0; text-align: center; }
+  h1 { font-size: 30px; font-weight: 500; line-height: 1.1; margin: 2px 0 2px; text-align: center; }
+  .author { font-style: italic; font-size: 18px; color: var(--brown); margin: 0; text-align: center; }
+  .note { font-style: italic; font-size: 21px; line-height: 1.45; margin: 0 0 12px; }
+  .hand { font-family: var(--hand); }
+  .art { position: relative; }
+  .art svg { display: block; width: 100%; height: auto; }
+  .margin {
+    position: absolute; right: 6px; bottom: -10px;
+    font-family: var(--hand); font-size: 18px; color: var(--red);
+    transform: rotate(-5deg); background: var(--paper); padding: 0 6px;
+  }
+  .tags { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #FFFDF7; border: 1.5px solid currentColor;
+    border-radius: 3px 12px 12px 3px; padding: 3px 12px 3px 8px;
+    font-style: italic; font-size: 16px;
+  }
+  .tag::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    border: 1.5px solid currentColor; background: var(--paper);
+  }
+  .tag:nth-child(odd) { color: var(--red); transform: rotate(-3deg); }
+  .tag:nth-child(even) { color: var(--green); transform: rotate(3deg); }
+  .sprig { display: block; margin: 14px auto; }
+  nav {
+    width: 100%; max-width: 520px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px;
+  }
+  nav button {
+    font-family: var(--serif); font-size: 17px; color: var(--ink);
+    background: var(--paper); border: 1px solid rgba(58,42,31,0.35);
+    border-radius: 999px; padding: 8px 18px; cursor: pointer;
+  }
+  nav button:hover { background: #fff; }
+  nav button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  nav button[hidden] { visibility: hidden; display: inline-block; }
+  #where { font-style: italic; font-size: 15px; color: var(--brown); }
+  .snow circle { animation: fall linear infinite; }
+  @keyframes fall { from { transform: translateY(-20px); } to { transform: translateY(330px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .snow circle, .page { animation: none; }
+  }
+  .error { padding: 40px 24px; font-size: 19px; line-height: 1.5; text-align: center; }
+</style>
+</head>
+<body>
+<main class="book" id="book" aria-live="polite"></main>
+<nav aria-label="Pages">
+  <button id="prev" type="button" aria-label="Previous page">&larr; Back</button>
+  <span id="where"></span>
+  <button id="next" type="button" aria-label="Next page">Next &rarr;</button>
+</nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+</svg>
+
+<script>
+(function () {
+  var R = '#A32D2D', G = '#3B6D11', GD = '#27500A', Y = '#EF9F27', INK = '#3A2A1F', SN = '#FFFFFF', BR = '#6B4A2E';
+  var NUM = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+  var data = null, pages = [], cur = 0;
+  var bookEl = document.getElementById('book');
+
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function blob(cx, cy, rx, ry, c) { return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" opacity="0.18"/>'; }
+  function holly(x, y) {
+    return '<path d="M'+x+' '+y+' q-14 -10 -26 -2 q8 2 6 10 q8 -6 20 -8z" fill="'+G+'"/>' +
+      '<path d="M'+x+' '+y+' q14 -10 26 -2 q-8 2 -6 10 q-8 -6 -20 -8z" fill="'+GD+'"/>' +
+      '<circle cx="'+(x-3)+'" cy="'+(y+2)+'" r="4" fill="'+R+'"/><circle cx="'+(x+4)+'" cy="'+(y+3)+'" r="4" fill="'+R+'"/>';
+  }
+  function flakes(n, w, h, c, ox, oy) {
+    var s = '';
+    for (var k = 0; k < n; k++) s += '<circle cx="'+((ox||0)+(k*53)%w)+'" cy="'+((oy||0)+(k*37)%h)+'" r="'+(1.5+(k%3))+'" fill="'+(c||SN)+'" opacity="0.9"/>';
+    return s;
+  }
+  function sprig() {
+    return '<svg class="sprig" viewBox="0 0 120 24" width="96" height="20" aria-hidden="true"><g filter="url(#ink)"><path d="M8 12 L112 12" stroke="'+BR+'" stroke-width="1.5"/>'+holly(60,10)+'</g></svg>';
+  }
+
+  var ART = {
+    door: function () {
+      return blob(160,100,130,70,G) +
+        '<path d="M112 168 L112 64 Q160 16 208 64 L208 168 Z" fill="'+GD+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<circle cx="160" cy="82" r="24" fill="none" stroke="'+G+'" stroke-width="10" stroke-dasharray="6 3"/>' +
+        '<path d="M150 102 l10 8 l10 -8 l-4 14 l-6 -6 l-6 6z" fill="'+R+'"/>' +
+        '<circle cx="194" cy="122" r="5" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M40 168 Q160 150 280 168 L280 180 L40 180Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="1"/>';
+    },
+    mask: function () {
+      var s = blob(160,95,120,65,R) + '<path d="M20 40 Q160 70 300 36" fill="none" stroke="'+BR+'" stroke-width="4"/>';
+      for (var k = 0; k < 14; k++) { var x = 30+k*20, y = 46+Math.round(Math.sin(k)*4); s += '<path d="M'+x+' '+y+' l-6 12 M'+x+' '+y+' l6 12" stroke="'+G+'" stroke-width="3"/>'; }
+      return s + '<path d="M160 62 l0 22" stroke="'+R+'" stroke-width="2"/>' +
+        '<path d="M112 96 Q160 76 208 96 Q206 140 160 156 Q114 140 112 96Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M128 104 q12 -8 22 2 q-12 6 -22 -2z M170 106 q10 -10 22 -2 q-10 8 -22 2z" fill="'+INK+'"/>' +
+        '<path d="M150 134 q10 6 20 0" fill="none" stroke="'+R+'" stroke-width="2"/>';
+    },
+    ghost: function () {
+      var s = blob(160,100,120,62,Y) + '<path d="M0 46 Q60 70 110 44 T210 46 T320 40" fill="none" stroke="'+INK+'" stroke-width="1.5"/>';
+      var cs = [R,Y,G,'#378ADD',R,Y,G];
+      for (var k = 0; k < 7; k++) { var x = 24+k*46, y = 50+(k%2?6:-2); s += '<ellipse cx="'+x+'" cy="'+(y+10)+'" rx="6" ry="9" fill="'+cs[k]+'"/>'; }
+      return s + '<path d="M128 160 Q126 84 160 84 Q194 84 192 160 Q184 150 176 160 Q168 150 160 160 Q152 150 144 160 Q136 150 128 160Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<circle cx="150" cy="112" r="4" fill="'+INK+'"/><circle cx="170" cy="112" r="4" fill="'+INK+'"/>' +
+        '<path d="M152 126 q8 6 16 0" fill="none" stroke="'+INK+'" stroke-width="2"/><path d="M190 120 q20 -6 26 -30" fill="none" stroke="'+INK+'" stroke-width="2"/>';
+    },
+    mars: function () {
+      return '<rect x="-10" y="-10" width="340" height="200" fill="#26215C" opacity="0.12"/>' + flakes(16,320,110,Y) +
+        '<path d="M-10 180 Q160 90 330 180Z" fill="#D85A30" stroke="'+INK+'" stroke-width="2"/>' +
+        '<circle cx="110" cy="160" r="8" fill="#993C1D" opacity="0.6"/><circle cx="220" cy="150" r="6" fill="#993C1D" opacity="0.6"/>' +
+        '<path d="M160 130 l-18 0 l18 -26 l18 26z M160 112 l-14 0 l14 -22 l14 22z" fill="'+G+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M160 84 l3 6 l6 1 l-5 4 l1 6 l-5 -3 l-5 3 l1 -6 l-5 -4 l6 -1z" fill="'+Y+'"/><rect x="156" y="130" width="8" height="8" fill="'+BR+'"/>';
+    },
+    robot: function () {
+      return '<rect x="-10" y="-10" width="340" height="200" fill="#2C2C2A" opacity="0.10"/><circle cx="236" cy="104" r="44" fill="'+Y+'" opacity="0.28"/>' +
+        '<path d="M110 40 L110 26" stroke="'+INK+'" stroke-width="2"/><circle cx="110" cy="22" r="5" fill="'+R+'"/>' +
+        '<path d="M78 40 Q78 36 82 36 L138 36 Q142 36 142 40 L142 82 Q142 86 138 86 L82 86 Q78 86 78 82Z" fill="#D3D1C7" stroke="'+INK+'" stroke-width="2"/>' +
+        '<circle cx="98" cy="58" r="7" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/><circle cx="122" cy="58" r="7" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M100 74 q10 4 20 0" fill="none" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M70 92 Q70 88 74 88 L146 88 Q150 88 150 92 L150 160 L70 160Z" fill="#B4B2A9" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M76 120 Q110 108 144 120 L144 140 Q110 128 76 140Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M110 112 L110 132" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M82 122 l20 -4 M82 128 l20 -4 M118 118 l20 4 M118 124 l20 4" stroke="'+BR+'" stroke-width="1"/>' +
+        '<path d="M0 160 L320 160 L320 172 L0 172Z" fill="'+BR+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<rect x="228" y="118" width="16" height="42" fill="'+R+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M236 118 q-8 -12 0 -24 q8 12 0 24z" fill="'+Y+'" stroke="'+INK+'" stroke-width="1"/>' + holly(280,154);
+    },
+    satchel: function () {
+      return blob(160,100,125,64,Y) +
+        '<rect x="104" y="58" width="22" height="64" fill="#185FA5" stroke="'+INK+'" stroke-width="1.5" transform="rotate(-8 115 90)"/>' +
+        '<rect x="132" y="50" width="20" height="70" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<rect x="158" y="60" width="18" height="60" fill="'+G+'" stroke="'+INK+'" stroke-width="1.5" transform="rotate(6 167 90)"/>' +
+        '<path d="M86 100 Q86 92 96 92 L224 92 Q234 92 234 100 L234 160 Q234 168 224 168 L96 168 Q86 168 86 160Z" fill="#854F0B" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M86 100 Q160 136 234 100" fill="#BA7517" stroke="'+INK+'" stroke-width="2"/>' +
+        '<rect x="152" y="112" width="16" height="12" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M220 90 q30 10 26 50 l-10 -2 q2 -30 -20 -40z" fill="'+R+'"/>' +
+        '<path d="M228 100 l14 4 M232 114 l12 2 M234 128 l10 1" stroke="'+SN+'" stroke-width="3"/>';
+    },
+    paris: function () {
+      var s = '<rect x="-10" y="-10" width="340" height="200" fill="#042C53" opacity="0.16"/><circle cx="252" cy="44" r="18" fill="#FAEEDA" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M0 180 L0 110 L30 92 L60 110 L60 96 L70 96 L70 104 L100 84 L140 108 L140 120 L170 98 L210 122 L210 104 L222 104 L222 112 L250 96 L290 116 L320 100 L320 180Z" fill="#444441" stroke="'+INK+'" stroke-width="2"/>' +
+        '<path d="M0 110 L30 92 L60 110 M70 104 L100 84 L140 108 M140 120 L170 98 L210 122 M222 112 L250 96 L290 116 L320 100" fill="none" stroke="'+SN+'" stroke-width="5"/>';
+      var w = [[40,130],[110,124],[180,136],[260,132],[90,150],[230,152]];
+      for (var k = 0; k < w.length; k++) s += '<rect x="'+w[k][0]+'" y="'+w[k][1]+'" width="10" height="12" fill="'+Y+'"/>';
+      return s + flakes(14,320,90);
+    },
+    candle: function () {
+      return '<rect x="-10" y="-10" width="340" height="200" fill="#2C2C2A" opacity="0.14"/><rect x="104" y="20" width="112" height="120" fill="#0C447C" stroke="'+INK+'" stroke-width="3"/>' +
+        flakes(10,100,100,SN,110,28) +
+        '<path d="M160 20 L160 140 M104 80 L216 80" stroke="'+INK+'" stroke-width="3"/>' +
+        '<path d="M90 140 L230 140 L230 150 L90 150Z" fill="'+BR+'" stroke="'+INK+'" stroke-width="2"/>' +
+        '<circle cx="160" cy="112" r="34" fill="'+Y+'" opacity="0.25"/>' +
+        '<rect x="152" y="104" width="16" height="36" fill="'+R+'" stroke="'+INK+'" stroke-width="1.5"/>' +
+        '<path d="M160 104 q-8 -12 0 -24 q8 12 0 24z" fill="'+Y+'" stroke="'+INK+'" stroke-width="1"/>';
+    }
+  };
+
+  // Used for any book whose "art" isn't one of the drawings above.
+  function defaultArt(i) {
+    var cols = [[R,G],[G,Y],[Y,R],['#185FA5',R],[R,Y]], c = cols[i % cols.length];
+    return blob(160,96,128,64,c[0]) + flakes(12,320,70,c[1]) +
+      '<path d="M60 136 Q110 108 160 132 Q210 108 260 136 L260 150 Q210 122 160 146 Q110 122 60 150Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M160 132 L160 146" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<path d="M78 126 q30 -14 70 0 M78 116 q30 -14 70 0 M172 126 q36 -14 70 0 M172 116 q36 -14 70 0" fill="none" stroke="'+BR+'" stroke-width="1"/>' +
+      '<path d="M160 132 Q166 96 150 70" fill="none" stroke="'+c[0]+'" stroke-width="3"/>' + holly(160, 66);
+  }
+
+  function art(b, i) {
+    var draw = ART[b.art] ? ART[b.art]() : defaultArt(i);
+    return '<svg viewBox="0 0 320 180" role="img" aria-label="Hand-drawn illustration for '+esc(b.title)+'"><g filter="url(#ink)">'+draw+'</g></svg>';
+  }
+
+  function cover() {
+    var n = data.books.length, word = NUM[n] || String(n);
+    var h = '<div class="page center"><svg viewBox="0 0 320 300" role="img" aria-label="Hand-drawn holly wreath with falling snow" style="display:block;width:100%;height:auto;border-radius:4px;"><rect width="320" height="300" fill="#7A1F1F"/><g class="snow">';
+    for (var k = 0; k < 22; k++) h += '<circle cx="'+((k*47)%320)+'" cy="'+((k*29)%120)+'" r="'+(1.5+k%3)+'" fill="#FFFFFF" opacity="0.85" style="animation-duration:'+(6+k%5)+'s;animation-delay:-'+(k%7)+'s"/>';
+    h += '</g><g filter="url(#ink)"><circle cx="160" cy="150" r="96" fill="none" stroke="'+GD+'" stroke-width="26"/><circle cx="160" cy="150" r="96" fill="none" stroke="'+G+'" stroke-width="16" stroke-dasharray="10 6"/>';
+    for (var j = 0; j < 12; j++) { var a = j*Math.PI/6; h += '<circle cx="'+Math.round(160+96*Math.cos(a))+'" cy="'+Math.round(150+96*Math.sin(a))+'" r="5" fill="'+(j%3?R:Y)+'"/>'; }
+    h += '<path d="M140 238 l20 12 l20 -12 l-6 26 l-14 -10 l-14 10z" fill="'+Y+'" stroke="'+INK+'" stroke-width="1.5"/></g>' +
+      '<text x="160" y="140" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="30" font-weight="500" fill="#FBF5EA">A book</text>' +
+      '<text x="160" y="172" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="30" font-weight="500" fill="#FBF5EA">of books</text></svg>' +
+      '<p class="hand" style="font-size:30px;line-height:1.3;margin:18px 0 4px;">Merry Christmas!</p>' +
+      '<p style="font-style:italic;font-size:20px;color:'+BR+';margin:0;">'+word+' books for the winter, from your Secret Santa</p></div>';
+    return h;
+  }
+
+  function stack() {
+    return '<svg viewBox="0 0 320 130" role="img" aria-label="Hand-drawn stack of books tied with a red ribbon" style="display:block;width:100%;height:auto;"><g filter="url(#ink)">' + blob(160,80,120,48,G) +
+      '<rect x="100" y="94" width="120" height="20" fill="'+R+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<rect x="110" y="74" width="104" height="20" fill="'+G+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<rect x="104" y="56" width="112" height="18" fill="'+Y+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M160 56 L160 114" stroke="'+R+'" stroke-width="5"/>' +
+      '<path d="M160 54 q-20 -18 -26 -4 q4 10 26 4 q20 -18 26 -4 q-4 10 -26 4" fill="'+R+'" stroke="'+INK+'" stroke-width="1.5"/>' + holly(230,108) + '</g></svg>';
+  }
+
+  function intro() {
+    var h = '<div class="page">' + stack() + '<p class="hand center" style="font-size:20px;color:'+R+';margin:12px 0 14px;">before you begin</p>';
+    (data.intro || []).forEach(function (p) { h += '<p class="note" style="font-size:20px;">'+esc(p)+'</p>'; });
+    return h + sprig() + '</div>';
+  }
+
+  function ending() {
+    return '<div class="page center" style="padding-top:34px;"><svg viewBox="0 0 320 150" role="img" aria-label="A cup of tea next to an open book" style="display:block;width:100%;height:auto;"><g filter="url(#ink)">' + blob(160,90,130,52,R) +
+      '<path d="M60 120 Q110 100 160 118 Q210 100 260 120 L260 132 Q210 112 160 130 Q110 112 60 132Z" fill="'+SN+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M160 118 L160 130" stroke="'+INK+'" stroke-width="1.5"/>' +
+      '<path d="M200 70 L200 104 Q200 112 210 112 L232 112 Q242 112 242 104 L242 70Z" fill="'+G+'" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M242 78 q14 2 12 14 q-2 10 -12 8" fill="none" stroke="'+INK+'" stroke-width="2"/>' +
+      '<path d="M212 62 q-6 -12 4 -20 q10 -8 4 -20 M228 62 q-6 -12 4 -20" fill="none" stroke="'+INK+'" stroke-width="1.5"/></g></svg>' +
+      '<p class="hand" style="font-size:32px;line-height:1.3;margin:22px 0 6px;">Happy reading</p>' +
+      '<p style="font-style:italic;font-size:20px;color:'+BR+';margin:0;">'+esc(data.closing || '')+'</p>' + sprig() + '</div>';
+  }
+
+  function bookPage(i) {
+    var b = data.books[i], n = data.books.length, tags = '';
+    (b.tags || []).forEach(function (t) { tags += '<span class="tag">'+esc(t)+'</span>'; });
+    return '<div class="page"><div class="art">' + art(b, i) + (b.margin ? '<span class="margin">'+esc(b.margin)+'</span>' : '') + '</div>' +
+      '<p class="kicker">book '+(i+1)+' of '+n+'</p>' +
+      '<h1>'+esc(b.title)+'</h1><p class="author">'+esc(b.author)+'</p>' +
+      (tags ? '<div class="tags">'+tags+'</div>' : '') + sprig() +
+      '<p class="note">'+esc(b.note)+'</p></div>';
+  }
+
+  function render() {
+    var p = pages[cur], last = pages.length - 1, label;
+    if (p === 'cover') { bookEl.innerHTML = cover(); label = 'Cover'; }
+    else if (p === 'intro') { bookEl.innerHTML = intro(); label = 'Before you begin'; }
+    else if (p === 'end') { bookEl.innerHTML = ending(); label = 'The end'; }
+    else { bookEl.innerHTML = bookPage(p); label = 'Book ' + (p + 1) + ' of ' + data.books.length; }
+    document.getElementById('where').textContent = label;
+    document.getElementById('prev').hidden = cur === 0;
+    document.getElementById('next').hidden = cur === last;
+    if (location.hash !== '#' + cur) history.replaceState(null, '', '#' + cur);
+    window.scrollTo(0, 0);
+  }
+
+  function go(d) { var n = cur + d; if (n >= 0 && n < pages.length) { cur = n; render(); } }
+  document.getElementById('prev').onclick = function () { go(-1); };
+  document.getElementById('next').onclick = function () { go(1); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  window.addEventListener('hashchange', function () {
+    var h = parseInt((location.hash || '').slice(1), 10);
+    if (data && h >= 0 && h < pages.length && h !== cur) { cur = h; render(); }
+  });
+  var sx = null, sy = null;
+  bookEl.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  bookEl.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    sx = null;
+  });
+
+  fetch('books.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      data = d;
+      pages = ['cover', 'intro'];
+      for (var i = 0; i < data.books.length; i++) pages.push(i);
+      pages.push('end');
+      var h = parseInt((location.hash || '').slice(1), 10);
+      cur = (h >= 0 && h < pages.length) ? h : 0;
+      render();
+    })
+    .catch(function () {
+      bookEl.innerHTML = '<div class="error">The pages couldn\'t be loaded. If you just edited <b>books.json</b>, check for a missing comma or quote.</div>';
+      document.getElementById('prev').hidden = true;
+      document.getElementById('next').hidden = true;
+    });
+})();
+</script>
+</body>
+</html>
